@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valhalla - Where Technology Meets Audio Artistry</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        :root {
+            --primary: #ffffff;
+            --secondary: #888888;
+            --bg-dark: #000000;
+            --bg-card: #0a0a0a;
+            --accent: #00ff88;
+            --border: #1a1a1a;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Cursor */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s ease;
+            mix-blend-mode: difference;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 50px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.8; }
+        }
+
+        .hero-title {
+            font-size: clamp(60px, 12vw, 180px);
+            font-weight: 900;
+            letter-spacing: -5px;
+            line-height: 0.9;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title .word {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(100px);
+        }
+
+        .hero-subtitle {
+            font-size: clamp(18px, 2vw, 24px);
+            color: var(--secondary);
+            font-weight: 400;
+            max-width: 700px;
+            margin: 0 auto 50px;
+            opacity: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 18px 50px;
+            background: var(--primary);
+            color: var(--bg-dark);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .cta-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .cta-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+        }
+
+        .scroll-indicator span {
+            display: block;
+            width: 2px;
+            height: 40px;
+            background: var(--secondary);
+            margin: 0 auto 10px;
+            animation: scrollDown 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollDown {
+            0%, 100% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(15px); opacity: 1; }
+        }
+
+        /* Content Sections */
+        .section {
+            min-height: 100vh;
+            padding: 150px 60px;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: clamp(40px, 8vw, 120px);
+            font-weight: 900;
+            letter-spacing: -3px;
+            margin-bottom: 60px;
+            line-height: 1;
+        }
+
+        .section-title .highlight {
+            background: linear-gradient(135deg, var(--accent) 0%, #00ccff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-top: 80px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 50px;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            font-size: 60px;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .feature-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .feature-description {
+            color: var(--secondary);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px;
+        }
+
+        .upload-container {
+            background: var(--bg-card);
+            border: 2px dashed var(--border);
+            border-radius: 30px;
+            padding: 80px 60px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.1) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .upload-container:hover {
+            border-color: var(--accent);
+            transform: scale(1.02);
+        }
+
+        .upload-container:hover::before {
+            opacity: 1;
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .upload-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            opacity: 0.7;
+        }
+
+        .upload-text {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+        }
+
+        .upload-hint {
+            font-size: 16px;
+            color: var(--secondary);
+        }
+
+        input[type="file"] { display: none; }
+
+        /* Form Styling */
+        .form-group {
+            margin: 40px 0;
+            text-align: left;
+        }
+
+        select {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 16px;
+            border: 2px solid var(--border);
+            border-radius: 15px;
+            background: var(--bg-card);
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        select:hover, select:focus {
+            border-color: var(--accent);
+            outline: none;
+            background: #111;
+        }
+
+        button {
+            width: 100%;
+            padding: 22px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--bg-dark);
+            background: var(--primary);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-top: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        button:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 80px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 30px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--secondary);
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .results {
+            display: none;
+            margin-top: 60px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 60px;
+            background: var(--bg-card);
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 255, 136, 0.1) 0%, transparent 70%);
+        }
+
+        .score-label {
+            color: var(--secondary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-value {
+            font-size: 96px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent) 0%, #00ccff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 35px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.03) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .metric-card:hover::before {
+            opacity: 1;
+        }
+
+        .metric-label {
+            color: #999999 !important;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            position: relative;
+            z-index: 10;
+        }
+
+        .metric-value {
+            color: #ffffff !important;
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1.2;
+            position: relative;
+            z-index: 10;
+        }
+
+        .metric-unit {
+            color: #aaaaaa !important;
+            font-size: 16px;
+            font-weight: 400;
+            margin-left: 6px;
+        }
+
+        .advice-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+        }
+
+        .advice-title {
+            color: #ffffff !important;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            letter-spacing: -1px;
+        }
+
+        .advice-item {
+            background: #0f0f0f;
+            border-left: 3px solid var(--accent);
+            padding: 20px 25px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            color: #cccccc !important;
+            font-size: 15px;
+            line-height: 1.8;
+            transition: all 0.3s ease;
+            opacity: 1 !important;
+        }
+
+        .advice-item:hover {
+            background: #141414;
+            transform: translateX(5px);
+            color: #ffffff !important;
+        }
+
+        .advice-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .genre-info {
+            text-align: center;
+            color: var(--secondary);
+            font-size: 14px;
+            margin-top: 30px;
+            font-weight: 500;
+        }
+
+        /* Radar chart */
+        .radar-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+        }
+
+        .radar-title {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .radar-subtitle {
+            color: var(--secondary);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .radar-canvas-wrap {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* History */
+        .history-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .history-title {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .history-clear {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--secondary);
+            padding: 8px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Inter', sans-serif;
+            width: auto;
+            transition: all 0.3s ease;
+        }
+
+        .history-clear:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .history-empty {
+            color: var(--secondary);
+            font-size: 15px;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f0f0f;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            transition: border-color 0.3s ease;
+        }
+
+        .history-item:hover { border-color: rgba(0,255,136,0.3); }
+        .history-item:last-child { margin-bottom: 0; }
+
+        .history-left { display: flex; flex-direction: column; gap: 4px; }
+
+        .history-genre {
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .history-meta {
+            color: var(--secondary);
+            font-size: 13px;
+        }
+
+        .history-score {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: -1px;
+        }
+
+        .error {
+            display: none;
+            background: rgba(255, 70, 70, 0.1);
+            border: 1px solid rgba(255, 70, 70, 0.3);
+            color: #ff6b6b;
+            padding: 20px 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .show { display: block !important; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--secondary);
+            font-size: 14px;
+            border-top: 1px solid var(--border);
+            margin-top: 150px;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        footer a:hover {
+            color: var(--accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                padding: 20px 30px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero-title {
+                font-size: 60px;
+                letter-spacing: -3px;
+            }
+
+            .section {
+                padding: 80px 30px;
+            }
+
+            .section-title {
+                font-size: 50px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-container {
+                padding: 50px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="custom-cursor" id="cursor"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">VALHALLA</div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#analyze">Analyze</a></li>
+            <li><a href="#historyPanel">History</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1 class="hero-title">
+            <span class="word">AUDIO</span><br>
+            <span class="word">PERFECTION</span>
+        </h1>
+        <p class="hero-subtitle">Where technology meets audio artistry. Professional-grade analysis for your sonic masterpieces.</p>
+        <a href="#analyze" class="cta-button"><span>START ANALYSIS</span></a>
+        
+        <div class="scroll-indicator">
+            <span></span>
+            SCROLL
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section" id="features">
+        <h2 class="section-title">
+            CRAFTING<br>
+            <span class="highlight">SONIC WORLDS</span>
+        </h2>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <span class="feature-icon">🎚️</span>
+                <h3 class="feature-title">Mix Analysis</h3>
+                <p class="feature-description">Deep analysis of your mix using AI-powered algorithms. Get professional insights into balance, dynamics, and overall sonic quality.</p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🎼</span>
+                <h3 class="feature-title">Genre-Specific</h3>
+                <p class="feature-description">Tailored analysis for 14 different genres. Each genre has unique characteristics that require specialized evaluation criteria.</p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">⚡</span>
+                <h3 class="feature-title">Real-Time Processing</h3>
+                <p class="feature-description">Lightning-fast analysis powered by advanced neural networks. Get comprehensive results in seconds, not minutes.</p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">📊</span>
+                <h3 class="feature-title">Detailed Metrics</h3>
+                <p class="feature-description">Comprehensive breakdown of technical parameters including LUFS, dynamic range, spectral balance, and stereo imaging.</p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">💡</span>
+                <h3 class="feature-title">Smart Recommendations</h3>
+                <p class="feature-description">Actionable advice to improve your mix. Our AI identifies areas for enhancement and provides specific suggestions.</p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🎯</span>
+                <h3 class="feature-title">Professional Grade</h3>
+                <p class="feature-description">Industry-standard analysis used by producers, engineers, and artists worldwide to perfect their sound.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="section upload-section" id="analyze">
+        <h2 class="section-title" style="text-align: center;">
+            ANALYZE YOUR<br>
+            <span class="highlight">MASTERPIECE</span>
+        </h2>
+
+        <div class="upload-container" id="uploadZone">
+            <div class="upload-icon">🎵</div>
+            <div class="upload-text">Drop your audio file here</div>
+            <div class="upload-hint">or click to browse • WAV, MP3, FLAC supported</div>
+            <input type="file" id="fileInput" accept="audio/*">
+        </div>
+
+        <div class="form-group">
+            <label for="genreSelect">Genre</label>
+            <select id="genreSelect">
+                <option value="85">Hip Hop</option>
+                <option value="98">Classical</option>
+                <option value="84">Country</option>
+                <option value="113">Dance</option>
+                <option value="132">Electronic</option>
+                <option value="466">Folk</option>
+                <option value="129">Jazz</option>
+                <option value="464">Metal</option>
+                <option value="116" selected>Pop</option>
+                <option value="165">R&B</option>
+                <option value="144">Reggae</option>
+                <option value="152">Rock</option>
+                <option value="67">Salsa</option>
+                <option value="169">Soul & Funk</option>
+            </select>
+        </div>
+
+        <button id="analyzeBtn"><span>START ANALYSIS</span></button>
+
+        <div class="error" id="errorMessage"></div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Analyzing your audio...</div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="score-header">
+                <div class="score-label">Overall Mix Score</div>
+                <div class="score-value" id="scoreValue">--</div>
+            </div>
+
+            <div class="metrics-grid" id="metricsGrid"></div>
+
+            <div class="advice-section">
+                <div class="advice-title">Professional Recommendations</div>
+                <div id="adviceList"></div>
+            </div>
+
+            <!-- Radar Chart -->
+            <div class="radar-section">
+                <div class="radar-title">Mix Profile vs Genre Target</div>
+                <div class="radar-subtitle">100 = perfect match to genre average benchmark</div>
+                <div class="radar-canvas-wrap">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+
+            <div class="genre-info" id="genreInfo"></div>
+        </div>
+
+        <!-- History Panel -->
+        <div class="history-section" id="historyPanel">
+            <div class="history-header">
+                <div class="history-title">Recent Analyses</div>
+                <button class="history-clear" id="clearHistoryBtn">Clear All</button>
+            </div>
+            <div id="historyList"><div class="history-empty">No analyses yet — upload a track to get started.</div></div>
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Valhalla. Where technology meets artistry.</p>
+    </footer>
+
+    <script>
+        // Custom cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero animations
+        window.addEventListener('load', () => {
+            const words = document.querySelectorAll('.hero-title .word');
+            const subtitle = document.querySelector('.hero-subtitle');
+            const cta = document.querySelector('.cta-button');
+            const scrollIndicator = document.querySelector('.scroll-indicator');
+
+            gsap.to(words, {
+                y: 0,
+                opacity: 1,
+                duration: 1,
+                stagger: 0.2,
+                ease: 'power4.out'
+            });
+
+            gsap.to(subtitle, {
+                opacity: 1,
+                duration: 0.8,
+                delay: 0.6,
+                ease: 'power2.out'
+            });
+
+            gsap.to(cta, {
+                opacity: 1,
+                duration: 0.8,
+                delay: 0.9,
+                ease: 'power2.out'
+            });
+
+            gsap.to(scrollIndicator, {
+                opacity: 0.7,
+                duration: 0.8,
+                delay: 1.2,
+                ease: 'power2.out'
+            });
+        });
+
+        // Scroll animations for sections
+        gsap.utils.toArray('.section-title').forEach(title => {
+            gsap.from(title, {
+                y: 100,
+                opacity: 0,
+                duration: 1,
+                ease: 'power4.out',
+                scrollTrigger: {
+                    trigger: title,
+                    start: 'top 80%',
+                }
+            });
+        });
+
+        gsap.utils.toArray('.feature-card').forEach((card, i) => {
+            gsap.from(card, {
+                y: 80,
+                opacity: 0,
+                duration: 0.8,
+                delay: i * 0.1,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 85%',
+                }
+            });
+        });
+
+        // Upload functionality
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let selectedFile = null;
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'var(--accent)';
+            uploadZone.style.transform = 'scale(1.02)';
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.borderColor = 'var(--border)';
+            uploadZone.style.transform = 'scale(1)';
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'var(--border)';
+            uploadZone.style.transform = 'scale(1)';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                selectedFile = files[0];
+                uploadZone.querySelector('.upload-text').textContent = '✓ ' + selectedFile.name;
+                gsap.from(uploadZone.querySelector('.upload-text'), {
+                    scale: 1.1,
+                    duration: 0.3,
+                    ease: 'back.out'
+                });
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                selectedFile = e.target.files[0];
+                uploadZone.querySelector('.upload-text').textContent = '✓ ' + selectedFile.name;
+                gsap.from(uploadZone.querySelector('.upload-text'), {
+                    scale: 1.1,
+                    duration: 0.3,
+                    ease: 'back.out'
+                });
+            }
+        });
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) {
+                showError('Please select an audio file first');
+                return;
+            }
+
+            errorMessage.classList.remove('show');
+            results.classList.remove('show');
+            loading.classList.add('show');
+            analyzeBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('genre_id', document.getElementById('genreSelect').value);
+
+            try {
+                const response = await fetch('http://localhost:5001/api/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if (response.ok) {
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'Analysis failed');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Network error: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            // Quality score with animation
+            const scoreValue = document.getElementById('scoreValue');
+            scoreValue.textContent = '0%';
+
+            // Metrics
+            const metricsGrid = document.getElementById('metricsGrid');
+            metricsGrid.innerHTML = '';
+
+            const metrics = [
+                { label: 'BPM', value: data.metrics.bpm, unit: '' },
+                { label: 'Key', value: data.metrics.key, unit: '' },
+                { label: 'RMS Level', value: data.metrics.rms_db, unit: 'dBFS' },
+                { label: 'Peak Level', value: data.metrics.peak_db, unit: 'dBTP' },
+                { label: 'Crest Factor', value: data.metrics.crest_db, unit: 'dB' },
+                { label: 'Brightness', value: data.metrics.brightness, unit: 'Hz' },
+                { label: 'Low Energy', value: data.metrics.low_pct, unit: '%' },
+                { label: 'Mid Energy', value: data.metrics.mid_pct, unit: '%' },
+                { label: 'High Energy', value: data.metrics.high_pct, unit: '%' },
+                { label: 'Stereo Width', value: data.metrics.stereo_pct, unit: '%' }
+            ];
+
+            metrics.forEach(metric => {
+                const card = document.createElement('div');
+                card.className = 'metric-card';
+                card.innerHTML = `
+                    <div class="metric-label">${metric.label}</div>
+                    <div class="metric-value">
+                        ${metric.value}
+                        <span class="metric-unit">${metric.unit}</span>
+                    </div>
+                `;
+                metricsGrid.appendChild(card);
+            });
+
+            // Advice
+            const adviceList = document.getElementById('adviceList');
+            adviceList.innerHTML = '';
+
+            if (data.advice && data.advice.length > 0) {
+                data.advice.forEach(advice => {
+                    const item = document.createElement('div');
+                    item.className = 'advice-item';
+                    item.textContent = advice;
+                    adviceList.appendChild(item);
+                });
+            } else {
+                adviceList.innerHTML = '<div class="advice-item">Your mix sounds great! No critical adjustments needed.</div>';
+            }
+
+            // Radar chart
+            updateRadarChart(data);
+
+            // Genre info
+            const genreInfo = document.getElementById('genreInfo');
+            genreInfo.textContent = 'Compared against ' + (data.benchmark_count || 0) + ' ' + (data.genre_name || 'tracks') + ' tracks';
+
+            // Save to history
+            saveToHistory(data);
+            renderHistory();
+
+            // Show results with animation
+            results.classList.add('show');
+            
+            // Animate score
+            gsap.to({ value: 0 }, {
+                value: data.quality,
+                duration: 2,
+                ease: 'power2.out',
+                onUpdate: function() {
+                    scoreValue.textContent = Math.round(this.targets()[0].value) + '%';
+                }
+            });
+
+            // Animate cards
+            gsap.from('.metric-card', {
+                y: 30,
+                stagger: 0.05,
+                duration: 0.5,
+                ease: 'power2.out',
+                delay: 0.3
+            });
+
+            gsap.from('.advice-item', {
+                x: -20,
+                stagger: 0.1,
+                duration: 0.5,
+                ease: 'power2.out',
+                delay: 0.6
+            });
+
+            // Scroll to results
+            setTimeout(() => {
+                results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        // ── Radar Chart ──────────────────────────────────────────────
+        let radarChartInstance = null;
+
+        function updateRadarChart(data) {
+            const dims = data.quality_details || {};
+            const labels = ['Loudness', 'Dynamics', 'Low Freq', 'Mid Freq', 'High Freq', 'Stereo'];
+            const keys   = ['loudness_match', 'dynamics_match', 'low_match', 'mid_match', 'high_match', 'stereo_match'];
+            const userVals = keys.map(k => dims[k] != null ? dims[k] : 0);
+            const targetVals = keys.map(() => 100);
+
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            if (radarChartInstance) radarChartInstance.destroy();
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Your Mix',
+                            data: userVals,
+                            fill: true,
+                            backgroundColor: 'rgba(0,255,136,0.18)',
+                            borderColor: 'rgba(0,255,136,0.9)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(0,255,136,1)',
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'Genre Target',
+                            data: targetVals,
+                            fill: false,
+                            borderColor: 'rgba(255,255,255,0.2)',
+                            borderWidth: 1.5,
+                            borderDash: [5, 5],
+                            pointBackgroundColor: 'rgba(255,255,255,0.4)',
+                            pointRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#aaa', font: { family: 'Inter', size: 13 } }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                stepSize: 25,
+                                color: '#555',
+                                backdropColor: 'transparent',
+                                font: { size: 11 }
+                            },
+                            pointLabels: {
+                                color: '#ccc',
+                                font: { family: 'Inter', size: 13, weight: '600' }
+                            },
+                            grid: { color: '#1e1e1e' },
+                            angleLines: { color: '#1e1e1e' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ── History (localStorage) ────────────────────────────────────
+        const HISTORY_KEY = 'valhalla_history';
+
+        function saveToHistory(data) {
+            const entry = {
+                ts: Date.now(),
+                genre: data.genre_name || 'Unknown',
+                score: data.quality || 0,
+                bpm: data.metrics ? data.metrics.bpm : null,
+                key: data.metrics ? data.metrics.key : null,
+                rms: data.metrics ? data.metrics.rms_db : null
+            };
+            const history = getHistory();
+            history.unshift(entry);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 10)));
+        }
+
+        function getHistory() {
+            try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); }
+            catch { return []; }
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            const history = getHistory();
+            if (history.length === 0) {
+                list.innerHTML = '<div class="history-empty">No analyses yet — upload a track to get started.</div>';
+                return;
+            }
+            list.innerHTML = history.map(e => {
+                const date = new Date(e.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const meta = [e.bpm ? `${e.bpm} BPM` : null, e.key || null, e.rms != null ? `${e.rms} dBFS` : null]
+                    .filter(Boolean).join(' · ');
+                return `<div class="history-item">
+                    <div class="history-left">
+                        <div class="history-genre">${e.genre}</div>
+                        <div class="history-meta">${meta} &nbsp;·&nbsp; ${date}</div>
+                    </div>
+                    <div class="history-score">${e.score}%</div>
+                </div>`;
+            }).join('');
+        }
+
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            localStorage.removeItem(HISTORY_KEY);
+            renderHistory();
+        });
+
+        // Load history on page open
+        renderHistory();
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+            
+            gsap.from(errorMessage, {
+                y: -20,
+                opacity: 0,
+                duration: 0.4,
+                ease: 'power2.out'
+            });
+        }
+
+        // Smooth scrolling for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

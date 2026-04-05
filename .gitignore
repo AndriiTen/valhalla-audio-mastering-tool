@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.sqlite3
+*.db
+tmp/
+uploads/
+Diedov_thesis.docx

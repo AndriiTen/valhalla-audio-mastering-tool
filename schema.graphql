@@ -1,0 +1,56 @@
+type Query {
+  benchmarks(genreId: Int): [TrackBenchmark!]!
+  compareMix(
+    genreId: Int!
+    loudness: Float!
+    brightness: Float
+    crest_factor: Float
+    stereo_correlation: Float
+    low_energy: Float
+    mid_energy: Float
+    high_energy: Float
+  ): ComparisonResult!
+}
+
+type TrackBenchmark {
+  id: Int!
+  genreId: Int!
+  title: String!
+  artist: String!
+  bpm: Float
+  key: String
+  loudnessRms: Float
+  spectralCentroid: Float
+  crestFactor: Float
+  lowEnergy: Float
+  midEnergy: Float
+  highEnergy: Float
+  stereoCorrelation: Float
+}
+
+type ComparisonResult {
+  status: String!
+  diffs: Diffs
+  targets: Targets
+  advice: [String!]!
+}
+
+type Diffs {
+  crest: Float
+  loudness: Float
+  low: Float
+  mid: Float
+  high: Float
+  stereo: Float
+}
+
+type Targets {
+  avgCrest: Float
+  avgLoudness: Float
+  avgLow: Float
+  avgMid: Float
+  avgHigh: Float
+  avgStereo: Float
+  avgBpm: Float
+  sampleCount: Int
+}
