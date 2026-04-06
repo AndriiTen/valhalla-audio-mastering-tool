@@ -353,6 +353,30 @@ def get_genre_averages(db, genre_id):
         'avg_bpm': float(row[6]) if row[6] else None, 'sample_count': int(row[7])
     }
 
+def get_genre_stats(db, genre_id):
+    """Get mean AND standard deviation per feature for a genre (for ML z-score labeling)."""
+    row = db.query(
+        func.avg(TrackBenchmark.loudness_rms),    func.stddev_pop(TrackBenchmark.loudness_rms),
+        func.avg(TrackBenchmark.crest_factor),    func.stddev_pop(TrackBenchmark.crest_factor),
+        func.avg(TrackBenchmark.low_energy),      func.stddev_pop(TrackBenchmark.low_energy),
+        func.avg(TrackBenchmark.mid_energy),      func.stddev_pop(TrackBenchmark.mid_energy),
+        func.avg(TrackBenchmark.high_energy),     func.stddev_pop(TrackBenchmark.high_energy),
+        func.avg(TrackBenchmark.stereo_correlation), func.stddev_pop(TrackBenchmark.stereo_correlation),
+        func.avg(TrackBenchmark.bpm),             func.stddev_pop(TrackBenchmark.bpm),
+        func.count(TrackBenchmark.id),
+    ).filter(TrackBenchmark.genre_id == genre_id).one()
+    _f = lambda v: float(v) if v else None
+    return {
+        'avg_loudness': _f(row[0]),  'std_loudness': _f(row[1]),
+        'avg_crest': _f(row[2]),     'std_crest': _f(row[3]),
+        'avg_low': _f(row[4]),       'std_low': _f(row[5]),
+        'avg_mid': _f(row[6]),       'std_mid': _f(row[7]),
+        'avg_high': _f(row[8]),      'std_high': _f(row[9]),
+        'avg_stereo': _f(row[10]),   'std_stereo': _f(row[11]),
+        'avg_bpm': _f(row[12]),      'std_bpm': _f(row[13]),
+        'sample_count': int(row[14]),
+    }
+
 def compare_metrics(user, avg):
     """Compare user metrics vs genre averages"""
     advice, diffs = [], {}
@@ -391,7 +415,7 @@ MODEL_PATH = Path(__file__).parent / "rf_model.pkl"
 SCALER_PATH = Path(__file__).parent / "rf_scaler.pkl"
 
 def _predict_quality_heuristic(metrics, targets=None, diffs=None):
-    """Internal mathematical expert-system calculation (used as fallback and labeling ground truth)."""
+    """Expert-system calculation for UI dimension breakdown (fallback when ML model unavailable)."""
     try:
         # Fallback if no genre targets available
         if not targets:
@@ -592,7 +616,7 @@ def get_ai_advice(metrics, targets, diffs, genre, quality_overall=None):
 # ==================== EXPORT FOR APP ====================
 __all__ = [
     'SessionLocal', 'TrackBenchmark', 'Genre', 'init_db',
-    'analyze_audio', 'get_genre_averages', 'compare_metrics',
+    'analyze_audio', 'get_genre_averages', 'get_genre_stats', 'compare_metrics',
     'predict_quality', 'get_ai_advice'
 ]
 

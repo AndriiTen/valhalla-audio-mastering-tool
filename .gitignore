@@ -7,3 +7,6 @@ __pycache__/
 tmp/
 uploads/
 Diedov_thesis.docx
+
+# ML model files (too large for GitHub)
+*.pkl
